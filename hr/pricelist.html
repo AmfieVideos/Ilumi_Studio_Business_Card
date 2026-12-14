@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cjenik usluga — Ilumi Studio</title>
+  <link rel="icon" type="image/png" href="../images/ilumi-mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blush: #f6d2ce;
+      --blush-soft: #f8dad8;
+      --blush-bg-top: #fbe6e3;
+      --blush-bg-bottom: #f4d3cf;
+      --surface: rgba(255, 255, 255, 0.88);
+      --mint: #7dccbf;
+      --mint-pill: #52c2b2;
+      --teal-price: #148b79;
+      --tier-1: #7cdbd0;
+      --tier-2: #35b5a2;
+      --tier-3: #128371;
+      --cocoa: #693936;
+      --cocoa-deep: #75413e;
+      --cocoa-muted: #8b605c;
+      --divider: rgba(105, 57, 54, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100dvh;
+      background-color: var(--blush-soft);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255, 255, 255, 0.65) 0%, transparent 70%),
+        radial-gradient(circle at 90% 18%, rgba(125, 204, 191, 0.2) 0%, transparent 40%),
+        radial-gradient(circle at 10% 72%, rgba(125, 204, 191, 0.16) 0%, transparent 42%),
+        linear-gradient(180deg, var(--blush-bg-top) 0%, var(--blush-soft) 45%, var(--blush-bg-bottom) 100%);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--cocoa);
+      line-height: 1.5;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Dekorativne zvjezdice u pozadini */
+    .bg-sparkles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sparkle {
+      position: absolute;
+      opacity: 0.55;
+    }
+
+    .sparkle-1 { top: 8%; left: 6%; width: 22px; }
+    .sparkle-2 { top: 5%; right: 16%; width: 16px; }
+    .sparkle-3 { top: 18%; right: 7%; width: 24px; }
+    .sparkle-4 { top: 36%; left: 4%; width: 18px; }
+    .sparkle-5 { top: 54%; right: 4%; width: 16px; }
+    .sparkle-6 { top: 72%; left: 5%; width: 20px; }
+    .sparkle-7 { bottom: 6%; right: 8%; width: 18px; }
+
+    /* Gornja navigacija */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      width: 100%;
+      padding: 14px 20px;
+      background: rgba(250, 228, 225, 0.78);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(105, 57, 54, 0.08);
+    }
+
+    .top-nav-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(105, 57, 54, 0.16);
+      color: var(--cocoa);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      transition: background-color 0.18s ease, transform 0.12s ease, border-color 0.18s ease;
+    }
+
+    .back-btn:hover {
+      background-color: #ffffff;
+      border-color: rgba(105, 57, 54, 0.3);
+      transform: translateX(-2px);
+    }
+
+    .back-btn:focus-visible,
+    .lang-pill a:focus-visible {
+      outline: 2px solid var(--teal-price);
+      outline-offset: 2px;
+    }
+
+    .back-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .lang-pill {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(105, 57, 54, 0.14);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-pill span,
+    .lang-pill a {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-decoration: none;
+      color: var(--cocoa-muted);
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .lang-pill .active {
+      background-color: var(--mint);
+      color: #ffffff;
+    }
+
+    .lang-pill a:hover {
+      color: var(--cocoa);
+      background-color: rgba(255, 255, 255, 0.75);
+    }
+
+    /* Glavni spremnik */
+    .menu-page {
+      position: relative;
+      z-index: 2;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 28px 18px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Zaglavlje */
+    .menu-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 6px 0 4px;
+    }
+
+    .hero-brand-lockup {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .hero-mascot {
+      width: clamp(64px, 16vw, 82px);
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 4px 10px rgba(105, 57, 54, 0.1));
+    }
+
+    .hero-wordmark {
+      height: clamp(34px, 8.5vw, 44px);
+      width: auto;
+      display: block;
+      filter: drop-shadow(0 3px 8px rgba(105, 57, 54, 0.1));
+    }
+
+    .hero-location {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--cocoa);
+    }
+
+    .hero-subtitle {
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--cocoa-muted);
+    }
+
+    .hero-flourish {
+      margin-top: 12px;
+      width: 180px;
+      height: 14px;
+      display: block;
+    }
+
+    /* Kartice usluga */
+    .menu-card {
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      border-radius: 22px;
+      padding: clamp(20px, 4.5vw, 30px) clamp(18px, 4.5vw, 30px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 16px 38px -18px rgba(105, 57, 54, 0.2),
+        0 4px 12px -6px rgba(105, 57, 54, 0.08);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 14px;
+    }
+
+    .section-pill {
+      width: 5px;
+      height: 22px;
+      border-radius: 999px;
+      background-color: var(--mint-pill);
+      flex-shrink: 0;
+    }
+
+    .section-heading h2 {
+      font-size: clamp(17px, 4.2vw, 21px);
+      font-weight: 700;
+      color: var(--cocoa);
+      letter-spacing: -0.01em;
+    }
+
+    .service-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .service-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .service-item:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .service-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .service-name {
+      font-size: clamp(14.5px, 3.6vw, 16px);
+      font-weight: 700;
+      color: var(--cocoa);
+      line-height: 1.3;
+    }
+
+    .service-desc {
+      margin-top: 3px;
+      font-size: clamp(12px, 3vw, 13px);
+      font-weight: 400;
+      color: var(--cocoa-muted);
+      line-height: 1.45;
+    }
+
+    .service-price {
+      font-size: clamp(15px, 3.8vw, 17px);
+      font-weight: 800;
+      color: var(--teal-price);
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-align: right;
+    }
+
+    .service-price.price-label {
+      font-size: clamp(13px, 3.2vw, 14.5px);
+      font-weight: 700;
+    }
+
+    .price-unit {
+      font-size: 0.76em;
+      font-weight: 500;
+      color: var(--cocoa-muted);
+      margin-left: 2px;
+    }
+
+    /* Nail Art razine */
+    .addons-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-top: 4px;
+    }
+
+    .addons-title {
+      text-align: center;
+      font-size: clamp(18px, 4.4vw, 22px);
+      font-weight: 700;
+      color: var(--cocoa);
+      letter-spacing: -0.01em;
+    }
+
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .tier-card {
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 14px 32px -18px rgba(105, 57, 54, 0.2),
+        0 4px 10px -6px rgba(105, 57, 54, 0.08);
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .tier-bar {
+      height: 6px;
+      width: 100%;
+    }
+
+    .tier-1 .tier-bar { background-color: var(--tier-1); }
+    .tier-2 .tier-bar { background-color: var(--tier-2); }
+    .tier-3 .tier-bar { background-color: var(--tier-3); }
+
+    .tier-body {
+      padding: 18px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .tier-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--cocoa);
+    }
+
+    .tier-price {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--teal-price);
+      line-height: 1.1;
+    }
+
+    .tier-desc {
+      margin-top: 2px;
+      font-size: 12.5px;
+      color: var(--cocoa-muted);
+      line-height: 1.5;
+    }
+
+    /* Uvjeti i pravila rezervacije */
+    .policies-card {
+      background-color: var(--cocoa-deep);
+      color: #fff6f5;
+      border-radius: 24px;
+      padding: clamp(22px, 5vw, 30px) clamp(20px, 5vw, 32px) clamp(18px, 4vw, 24px);
+      box-shadow: 0 20px 44px -16px rgba(105, 57, 54, 0.42);
+    }
+
+    .policies-title {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--blush-soft);
+      margin-bottom: 18px;
+    }
+
+    .policies-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .policy-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: clamp(12px, 3vw, 13px);
+      line-height: 1.5;
+      color: rgba(255, 246, 245, 0.88);
+    }
+
+    .policy-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #46c7b4;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .policy-item strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .policies-tagline {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(248, 218, 216, 0.16);
+      text-align: center;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(248, 218, 216, 0.78);
+    }
+
+    /* Podnožje */
+    .page-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding-top: 6px;
+    }
+
+    .copyright-text {
+      font-size: 11.5px;
+      color: var(--cocoa-muted);
+      font-weight: 500;
+    }
+
+    @media (max-width: 600px) {
+      .tier-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tier-body {
+        padding: 16px 18px 18px;
+      }
+
+      .service-item {
+        gap: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .back-btn,
+      .lang-pill a {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Suptilne zvjezdice u pozadini -->
+  <div class="bg-sparkles" aria-hidden="true">
+    <svg class="sparkle sparkle-1" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z" fill="#fbe8e6" stroke="#693936" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>
+    <svg class="sparkle sparkle-2" viewBox="0 0 24 24" fill="none">
+      <path d="M12 3l2.4 5.2L20 9l-4.2 3.8 1.1 5.6L12 15.6 7.1 18.4l1.1-5.6L4 9l5.6-.8L12 3z" fill="#f2b8b3" stroke="#693936" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>
+    <svg class="sparkle sparkle-3" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z" fill="#fbe8e6" stroke="#693936" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>
+    <svg class="sparkle sparkle-4" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z" fill="#fbe8e6" stroke="#693936" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>
+    <svg class="sparkle sparkle-5" viewBox="0 0 24 24" fill="none">
+      <path d="M12 3l2.4 5.2L20 9l-4.2 3.8 1.1 5.6L12 15.6 7.1 18.4l1.1-5.6L4 9l5.6-.8L12 3z" fill="#f2b8b3" stroke="#693936" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>
+    <svg class="sparkle sparkle-6" viewBox="0 0 24 24" fill="none">
+      <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z" fill="#fbe8e6" stroke="#693936" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>
+    <svg class="sparkle sparkle-7" viewBox="0 0 24 24" fill="none">
+      <path d="M12 3l2.4 5.2L20 9l-4.2 3.8 1.1 5.6L12 15.6 7.1 18.4l1.1-5.6L4 9l5.6-.8L12 3z" fill="#f2b8b3" stroke="#693936" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <!-- Gornja navigacija -->
+  <nav class="top-nav" aria-label="Navigacija">
+    <div class="top-nav-inner">
+      <a href="./index.html" class="back-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"/>
+          <polyline points="12 19 5 12 12 5"/>
+        </svg>
+        <span>Natrag na vizitku</span>
+      </a>
+      <div class="lang-pill" aria-label="Promjena jezika">
+        <a href="../eng/pricelist.html" lang="en">EN</a>
+        <span class="active" aria-current="page">HR</span>
+      </div>
+    </div>
+  </nav>
+
+  <main class="menu-page">
+    <!-- Zaglavlje -->
+    <header class="menu-hero">
+      <div class="hero-brand-lockup">
+        <img src="../images/ilumi-mascot.png" alt="" class="hero-mascot">
+        <img src="../images/ilumi-wordmark.png" alt="Ilumi Studio" class="hero-wordmark">
+      </div>
+      <p class="hero-location">Koprivnica, Hrvatska</p>
+      <h1 class="hero-subtitle">Cjenik usluga</h1>
+      <svg class="hero-flourish" viewBox="0 0 180 14" fill="none" aria-hidden="true">
+        <path d="M4 9 Q90 14 176 9" stroke="#52c2b2" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="90" cy="6" r="2.6" fill="#693936"/>
+      </svg>
+    </header>
+
+    <!-- Osnovne usluge noktiju -->
+    <section class="menu-card" aria-labelledby="core-services-heading">
+      <div class="section-heading">
+        <span class="section-pill" aria-hidden="true"></span>
+        <h2 id="core-services-heading">Osnovne usluge noktiju</h2>
+      </div>
+      <ul class="service-list">
+        <li class="service-item">
+          <div class="service-info">
+            <h3 class="service-name">Klasična manikura</h3>
+            <p class="service-desc">Uređivanje noktiju, njega kožice i prirodan, uredan završetak</p>
+          </div>
+          <span class="service-price price-label">Osnovna cijena</span>
+        </li>
+        <li class="service-item">
+          <div class="service-info">
+            <h3 class="service-name">Gel nokti (u boji)</h3>
+            <p class="service-desc">Strukturirana aplikacija gela u jednoj boji ili klasični finiš</p>
+          </div>
+          <span class="service-price">30 &euro;</span>
+        </li>
+        <li class="service-item">
+          <div class="service-info">
+            <h3 class="service-name">Ugradnja gela (produživanje)</h3>
+            <p class="service-desc">Potpuna ugradnja i produživanje profesionalnim gel sustavom</p>
+          </div>
+          <span class="service-price">35 &euro;</span>
+        </li>
+        <li class="service-item">
+          <div class="service-info">
+            <h3 class="service-name">Premium set</h3>
+            <p class="service-desc">Prepoznatljiv ILUMI set uz napredno modeliranje i preciznu pripremu</p>
+          </div>
+          <span class="service-price">40 &euro;</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Održavanje i njega -->
+    <section class="menu-card" aria-labelledby="maintenance-heading">
+      <div class="section-heading">
+        <span class="section-pill" aria-hidden="true"></span>
+        <h2 id="maintenance-heading">Održavanje i njega</h2>
+      </div>
+      <ul class="service-list">
+        <li class="service-item">
+          <div class="service-info">
+            <h3 class="service-name">Nadopuna (korekcija)</h3>
+            <p class="service-desc">Redoviti tretman održavanja za postojeći gel set</p>
+          </div>
+          <span class="service-price">22 &euro;</span>
+        </li>
+        <li class="service-item">
+          <div class="service-info">
+            <h3 class="service-name">Sigurno skidanje gela</h3>
+            <p class="service-desc">Nježno uklanjanje materijala uz potpuno očuvanje zdravlja prirodnog nokta</p>
+          </div>
+          <span class="service-price">10 &euro;</span>
+        </li>
+        <li class="service-item">
+          <div class="service-info">
+            <h3 class="service-name">Popravak nokta</h3>
+            <p class="service-desc">Ciljani popravak i ponovna izrada pojedinačnog oštećenog nokta</p>
+          </div>
+          <span class="service-price">3 &euro;<span class="price-unit">/ nokat</span></span>
+        </li>
+        <li class="service-item">
+          <div class="service-info">
+            <h3 class="service-name">Nadoplata za rad drugog salona</h3>
+            <p class="service-desc">Korekcija, nadopuna ili skidanje seta rađenog u drugom salonu</p>
+          </div>
+          <span class="service-price">10 &euro;</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Nail Art i ukrašavanje -->
+    <section class="addons-section" aria-labelledby="addons-heading">
+      <h2 class="addons-title" id="addons-heading">Nail Art i ukrašavanje</h2>
+      <div class="tier-grid">
+        <article class="tier-card tier-1">
+          <div class="tier-bar" aria-hidden="true"></div>
+          <div class="tier-body">
+            <h3 class="tier-name">Razina 1</h3>
+            <p class="tier-price">5 &euro;</p>
+            <p class="tier-desc">Minimalni detalji, naglasak na jednom noktu, ili suptilni krom efekt</p>
+          </div>
+        </article>
+        <article class="tier-card tier-2">
+          <div class="tier-bar" aria-hidden="true"></div>
+          <div class="tier-body">
+            <h3 class="tier-name">Razina 2</h3>
+            <p class="tier-price">10 &euro;</p>
+            <p class="tier-desc">Srednje složeni detalji, geometrijski uzorci, ili varijacije frencha</p>
+          </div>
+        </article>
+        <article class="tier-card tier-3">
+          <div class="tier-bar" aria-hidden="true"></div>
+          <div class="tier-body">
+            <h3 class="tier-name">Razina 3</h3>
+            <p class="tier-price">15 &euro;</p>
+            <p class="tier-desc">Premium ručno crtani art, zahtjevni motivi ili 3D ukrasi na noktima</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Uvjeti i pravila rezervacije -->
+    <section class="policies-card" aria-labelledby="policies-heading">
+      <h2 class="policies-title" id="policies-heading">Uvjeti i pravila rezervacije</h2>
+      <ul class="policies-list">
+        <li class="policy-item">
+          <span class="policy-dot" aria-hidden="true"></span>
+          <span><strong>Akontacija za termin (10 &euro;):</strong> Obavezna uplata za potvrdu termina. Odbija se od konačnog iznosa na blagajni.</span>
+        </li>
+        <li class="policy-item">
+          <span class="policy-dot" aria-hidden="true"></span>
+          <span><strong>Rok za otkazivanje (48 h):</strong> Besplatno otkazivanje ili promjena termina minimalno 48 sati ranije.</span>
+        </li>
+        <li class="policy-item">
+          <span class="policy-dot" aria-hidden="true"></span>
+          <span><strong>Digitalno naručivanje:</strong> Jednostavno online naručivanje dostupno putem aplikacije Fresha / Calendly.</span>
+        </li>
+      </ul>
+      <p class="policies-tagline">Ilumi Studio &bull; Koprivnica, Hrvatska &bull; Umjetnost i njega noktiju</p>
+    </section>
+
+    <!-- Podnožje -->
+    <footer class="page-footer">
+      <a href="./index.html" class="back-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"/>
+          <polyline points="12 19 5 12 12 5"/>
+        </svg>
+        <span>Natrag na vizitku</span>
+      </a>
+      <p class="copyright-text">&copy; 2026 Ilumi Studio.</p>
+    </footer>
+  </main>
+</body>
+</html>
