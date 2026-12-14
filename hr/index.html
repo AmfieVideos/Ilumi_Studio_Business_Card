@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nina Fabijanović — Ilumi Studio</title>
+  <link rel="icon" type="image/png" href="../images/ilumi-mascot.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Zamijenite 'none' s url('../images/vasa-pozadina.webp') ako želite prilagođenu pozadinu */
+      --custom-bg-image: none;
+      --card-width: min(92vw, 460px);
+      --card-height: calc(var(--card-width) / 1.75);
+
+      /* Ilumi Studio pastelna paleta (s vizitke) */
+      --blush: #f6d2ce;
+      --blush-soft: #f8dad8;
+      --blush-bg-top: #fdf4f2;
+      --blush-bg-bottom: #f6dfdc;
+      --mint: #7dccbf;
+      --mint-deep: #5fb8a9;
+      --mint-text: #56b0a1;
+      --panel-white: #f7f9f9;
+      --cocoa: #5e3a36;
+      --cocoa-muted: #8b6864;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--blush-bg-top);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--cocoa);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Pastelna pozornica preko cijelog zaslona */
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--blush-bg-top);
+      background-image:
+        radial-gradient(ellipse 75% 58% at 50% 0%, rgba(255, 255, 255, 0.85) 0%, rgba(248, 218, 216, 0.35) 52%, rgba(246, 210, 206, 0.55) 100%),
+        radial-gradient(circle at 84% 18%, rgba(125, 204, 191, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 14% 82%, rgba(125, 204, 191, 0.16) 0%, transparent 48%),
+        var(--custom-bg-image);
+      background-size: cover;
+      background-position: center;
+      padding: 20px 24px 18px;
+    }
+
+    /* =========================================
+       GORNJE ZAGLAVLJE
+       ========================================= */
+    .top-header {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 4px;
+      z-index: 5;
+    }
+
+    .brand-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--cocoa);
+    }
+
+    .brand-wordmark {
+      height: 30px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 2px 6px rgba(94, 58, 54, 0.12));
+    }
+
+    /* =========================================
+       SREDIŠNJA 3D KARTICA
+       ========================================= */
+    .center-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      perspective: 1400px;
+      width: 100%;
+      flex: 1;
+    }
+
+    .card-wrapper {
+      position: relative;
+      width: var(--card-width);
+      height: var(--card-height);
+      transform-style: preserve-3d;
+      touch-action: none;
+      cursor: grab;
+      z-index: 2;
+      will-change: transform;
+      outline: none;
+    }
+
+    .card-wrapper:active {
+      cursor: grabbing;
+    }
+
+    .card-wrapper:focus-visible .card-face {
+      box-shadow:
+        0 24px 52px -12px rgba(94, 58, 54, 0.26),
+        0 0 0 3px var(--mint-deep);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+      box-shadow:
+        0 24px 52px -12px rgba(94, 58, 54, 0.24),
+        0 6px 18px -6px rgba(94, 58, 54, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72),
+        0 0 0 1px rgba(94, 58, 54, 0.08);
+      transition: box-shadow 0.35s ease;
+    }
+
+    /* PREDNJA STRANA: PASTELNA POZADINA SA ZVJEZDICAMA + MASKOTA + ILUMI LOGO */
+    .card-front {
+      background-color: var(--blush-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-front-artwork {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .card-front::after,
+    .card-back::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at var(--glare-x, 50%) var(--glare-y, 30%),
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.08) 42%,
+        transparent 74%
+      );
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* STRAŽNJA STRANA: LIJEVO MASKOTA NA BIJELOM PANELU / DESNO MINT KONTAKT PANEL */
+    .card-back {
+      transform: rotateY(180deg);
+      background-color: var(--blush);
+      display: grid;
+      grid-template-columns: 64% 36%;
+    }
+
+    .paper-texture {
+      position: absolute;
+      inset: 0;
+      opacity: 0.22;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      z-index: 3;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)'/%3E%3C/svg%3E");
+    }
+
+    .back-left {
+      position: relative;
+      z-index: 2;
+      background-color: var(--blush);
+      padding: 9.5% 0 9.5% 8.5%;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+    }
+
+    .mascot-panel {
+      width: 100%;
+      height: 100%;
+      background-color: var(--panel-white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10%;
+    }
+
+    .back-mascot {
+      width: 68%;
+      max-height: 82%;
+      height: auto;
+      object-fit: contain;
+      pointer-events: none;
+      display: block;
+    }
+
+    .back-right {
+      position: relative;
+      z-index: 2;
+      background-color: var(--mint);
+      display: flex;
+      flex-direction: column;
+      padding-top: 19%;
+    }
+
+    .name-ribbon {
+      width: 100%;
+      background-color: var(--blush);
+      padding: clamp(4px, 1.3vw, 7px) clamp(6px, 1.8vw, 10px);
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.26em;
+      white-space: nowrap;
+    }
+
+    .person-name {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: clamp(10px, 2.75vw, 14px);
+      line-height: 1.15;
+      color: var(--mint-text);
+      letter-spacing: -0.01em;
+      font-weight: 400;
+    }
+
+    .person-name strong {
+      font-weight: 700;
+    }
+
+    .contact-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(7px, 2.1vw, 12px);
+      padding: clamp(8px, 2.2vw, 14px) clamp(6px, 1.8vw, 11px) clamp(12px, 3vw, 18px);
+    }
+
+    .contact-item {
+      display: inline-flex;
+      align-items: center;
+      gap: clamp(5px, 1.4vw, 8px);
+      text-decoration: none;
+      color: #ffffff;
+      font-size: clamp(7.2px, 1.9vw, 9.5px);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      padding: 2px 4px;
+      margin-left: -4px;
+      border-radius: 5px;
+      width: fit-content;
+      max-width: calc(100% + 4px);
+      transition: background-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .contact-item span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .contact-item:hover,
+    .contact-item:active {
+      background-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .contact-item.is-placeholder {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    .contact-item.is-placeholder:hover {
+      background-color: transparent;
+    }
+
+    .square-badge {
+      width: clamp(14px, 3.6vw, 18px);
+      height: clamp(14px, 3.6vw, 18px);
+      border-radius: 2px;
+      background-color: var(--blush);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .square-badge svg {
+      width: 68%;
+      height: 68%;
+      display: block;
+    }
+
+    .card-shadow {
+      width: calc(var(--card-width) * 0.84);
+      height: 18px;
+      margin-top: 14px;
+      background: radial-gradient(ellipse at center, rgba(94, 58, 54, 0.28) 0%, rgba(94, 58, 54, 0) 72%);
+      filter: blur(7px);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* =========================================
+       GUMBI ZA RADNJE + IKONE
+       ========================================= */
+    .external-actions {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      gap: 10px;
+      width: var(--card-width);
+      margin-top: 12px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--mint-deep);
+      outline-offset: 2px;
+    }
+
+    .btn-icon {
+      width: 14px;
+      height: 14px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background-color: var(--mint);
+      color: #ffffff;
+      border: 1px solid var(--mint-deep);
+      box-shadow: 0 6px 16px -6px rgba(95, 184, 169, 0.55);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--mint-deep);
+    }
+
+    .btn-primary .btn-icon {
+      filter: brightness(0) invert(1);
+    }
+
+    .btn-secondary {
+      background-color: rgba(255, 255, 255, 0.72);
+      color: var(--cocoa);
+      border: 1px solid rgba(94, 58, 54, 0.16);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 12px -6px rgba(94, 58, 54, 0.18);
+    }
+
+    .btn-secondary:hover {
+      background-color: rgba(255, 255, 255, 0.92);
+      border-color: rgba(94, 58, 54, 0.28);
+    }
+
+    .btn-secondary .btn-icon {
+      filter: brightness(0) saturate(100%) invert(24%) sepia(18%) saturate(912%) hue-rotate(322deg) brightness(94%) contrast(88%);
+    }
+
+    .interaction-hint {
+      margin-top: 12px;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(94, 58, 54, 0.55);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    /* =========================================
+       DONJE PODNOŽJE
+       ========================================= */
+    .bottom-footer {
+      width: 100%;
+      max-width: 1120px;
+      border-top: 1px solid rgba(94, 58, 54, 0.12);
+      padding-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 5;
+    }
+
+    .bottom-footer:has(.social-links:empty) {
+      justify-content: center;
+    }
+
+    .copyright-text {
+      font-size: 11.5px;
+      color: var(--cocoa-muted);
+      font-weight: 500;
+    }
+
+    .social-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .social-links:empty {
+      display: none;
+    }
+
+    .social-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background-color: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(94, 58, 54, 0.14);
+      color: var(--cocoa);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .social-btn:hover {
+      background-color: var(--mint);
+      border-color: var(--mint-deep);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .social-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    @media (max-width: 480px) {
+      .bottom-footer {
+        flex-direction: column-reverse;
+        gap: 10px;
+        padding-top: 12px;
+      }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(94, 58, 54, 0.94);
+      color: #fff9f8;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 50;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px -8px rgba(94, 58, 54, 0.35);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn,
+      .social-btn,
+      .toast,
+      .contact-item {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <!-- GORNJE ZAGLAVLJE -->
+    <header class="top-header">
+      <div class="brand-bar">
+        <img src="../images/ilumi-wordmark.png" alt="Ilumi Studio" class="brand-wordmark">
+      </div>
+    </header>
+
+    <!-- SREDIŠNJA 3D KARTICA -->
+    <div class="center-stage">
+      <div class="card-wrapper" id="card" tabindex="0" role="button" aria-label="Interaktivna vizitka. Dodirni ili pritisni razmaknicu za okretanje.">
+        <!-- PREDNJA STRANA -->
+        <section class="card-face card-front" aria-label="Prednja strana vizitke">
+          <img src="../images/card-front.png" alt="Ilumi Studio" class="card-front-artwork">
+        </section>
+
+        <!-- STRAŽNJA STRANA -->
+        <section class="card-face card-back" aria-label="Stražnja strana vizitke s kontakt podacima">
+          <div class="paper-texture"></div>
+
+          <div class="back-left">
+            <div class="mascot-panel">
+              <img src="../images/ilumi-mascot.png" alt="Ilumi Studio maskota" class="back-mascot">
+            </div>
+          </div>
+
+          <div class="back-right">
+            <div class="name-ribbon">
+              <h1 class="person-name">Nina <strong>Fabijanović</strong></h1>
+            </div>
+
+            <div class="contact-list">
+              <!-- Telefon -->
+              <a href="tel:+385976744223" class="contact-item" data-interactive>
+                <span class="square-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M17.2 15.6c-.7-.6-1.6-.6-2.2 0l-.6.6c-.4.4-.9.4-1.4.1-1-.6-2-1.6-2.6-2.6-.3-.5-.3-1 .1-1.4l.6-.6c.6-.6.6-1.5 0-2.2l-1.1-1.1c-.6-.6-1.5-.6-2.1 0l-.5.5c-1 1-1.3 2.5-.6 3.9 1.2 2.7 3.5 5 6.2 6.2 1.4.6 2.9.4 3.9-.6l.5-.5c.6-.6.6-1.5 0-2.1l-1.1-1.2z" fill="#ffffff"/>
+                  </svg>
+                </span>
+                <span>+385 97 674 4223</span>
+              </a>
+
+              <!-- TODO: Ažurirajte e-poštu (i CONTACT_DATA ispod) kada klijent potvrdi podatke -->
+              <a href="mailto:ilumistudio@gmail.com" class="contact-item" id="emailLink" data-interactive>
+                <span class="square-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#7dccbf" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/>
+                  </svg>
+                </span>
+                <span id="emailText">ilumistudio@gmail.com</span>
+              </a>
+
+              <!-- TODO: Ažurirajte web stranicu (i CONTACT_DATA ispod) kada klijent pošalje URL -->
+              <a href="#" class="contact-item is-placeholder" id="websiteLink" data-interactive aria-disabled="true" onclick="return false;">
+                <span class="square-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#7dccbf" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/>
+                    <ellipse cx="12" cy="12" rx="4" ry="9"/>
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                  </svg>
+                </span>
+                <span id="websiteText">www.yourwebsite.com</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="card-shadow" id="cardShadow"></div>
+
+      <div class="external-actions">
+        <button type="button" class="btn btn-primary" id="saveContactBtn">
+          <img src="../images/user.png" alt="" class="btn-icon">
+          <span>Spremi kontakt</span>
+        </button>
+        <button type="button" class="btn btn-secondary" id="saveNotesBtn">
+          <img src="../images/write.png" alt="" class="btn-icon">
+          <span>Spremi u bilješke</span>
+        </button>
+      </div>
+
+      <p class="interaction-hint">Povuci ili nagni &bull; Dodirni za okretanje</p>
+    </div>
+
+    <!-- DONJE PODNOŽJE -->
+    <footer class="bottom-footer">
+      <p class="copyright-text">&copy; 2026 Ilumi Studio.</p>
+      <!-- TODO: Odkomentirajte i unesite poveznice društvenih mreža kada ih klijent pošalje -->
+      <div class="social-links"><!--
+        <a href="https://instagram.com/YOUR_HANDLE" target="_blank" rel="noopener" class="social-btn" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+          </svg>
+        </a>
+        <a href="https://wa.me/385976744223" target="_blank" rel="noopener" class="social-btn" aria-label="WhatsApp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+          </svg>
+        </a>
+        <a href="mailto:ilumistudio@gmail.com" class="social-btn" aria-label="E-pošta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+          </svg>
+        </a>
+        <a href="https://tiktok.com/@YOUR_HANDLE" target="_blank" rel="noopener" class="social-btn" aria-label="TikTok">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/>
+          </svg>
+        </a>
+      --></div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // TODO: Ažurirajte e-poštu i web stranicu kada klijent pošalje konačne podatke
+    const CONTACT_DATA = {
+      firstName: 'Nina',
+      lastName: 'Fabijanović',
+      org: 'Ilumi Studio',
+      title: '',
+      phone: '+385976744223',
+      phoneDisplay: '+385 97 674 4223',
+      email: 'ilumistudio@gmail.com',
+      website: '' // npr. 'https://ilumistudio.com'
+    };
+
+    const card = document.getElementById('card');
+    const cardShadow = document.getElementById('cardShadow');
+    const toast = document.getElementById('toast');
+
+    let isFlipped = false;
+    let isDragging = false;
+    let hasMoved = false;
+    let startX = 0;
+    let startY = 0;
+
+    let baseRotateY = 0;
+    let currentRotateX = 0;
+    let currentRotateY = 0;
+    let targetRotateX = 0;
+    let targetRotateY = 0;
+
+    // Stanje žiroskopa na mobitelu (Modern Sensor API + DeviceOrientation Fallback)
+    let gyroX = 0;
+    let gyroY = 0;
+    let baseBeta = null;
+    let baseGamma = null;
+    let gyroEnabled = false;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function handleOrientation(event) {
+      if (prefersReducedMotion) return;
+      if (event.beta === null || event.gamma === null) return;
+      if (baseBeta === null) baseBeta = event.beta;
+      if (baseGamma === null) baseGamma = event.gamma;
+
+      const deltaBeta = event.beta - baseBeta;
+      const deltaGamma = event.gamma - baseGamma;
+
+      gyroX = Math.max(-25, Math.min(25, -deltaBeta * 1.1));
+      gyroY = Math.max(-30, Math.min(30, deltaGamma * 1.2));
+    }
+
+    function startSensorStream() {
+      if (prefersReducedMotion) return;
+      if ('RelativeOrientationSensor' in window) {
+        try {
+          const sensor = new RelativeOrientationSensor({ frequency: 60 });
+          sensor.addEventListener('reading', () => {
+            const [x, y, z, w] = sensor.quaternion;
+            const sinp = 2 * (w * x - y * z);
+            const pitch = Math.abs(sinp) >= 1 ? Math.sign(sinp) * 90 : Math.asin(sinp) * (180 / Math.PI);
+            const roll = Math.atan2(2 * (w * y + x * z), 1 - 2 * (x * x + y * y)) * (180 / Math.PI);
+
+            if (baseBeta === null) baseBeta = pitch;
+            if (baseGamma === null) baseGamma = roll;
+
+            gyroX = Math.max(-25, Math.min(25, -(pitch - baseBeta) * 1.1));
+            gyroY = Math.max(-30, Math.min(30, (roll - baseGamma) * 1.2));
+          });
+          sensor.addEventListener('error', () => {
+            window.addEventListener('deviceorientation', handleOrientation);
+          });
+          sensor.start();
+          return;
+        } catch (e) {}
+      }
+      window.addEventListener('deviceorientation', handleOrientation);
+    }
+
+    function enableGyro() {
+      if (gyroEnabled || prefersReducedMotion) return;
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission()
+          .then((state) => {
+            if (state === 'granted') {
+              gyroEnabled = true;
+              startSensorStream();
+            }
+          })
+          .catch(() => {});
+      } else {
+        gyroEnabled = true;
+        startSensorStream();
+      }
+    }
+
+    if (typeof DeviceOrientationEvent === 'undefined' || typeof DeviceOrientationEvent.requestPermission !== 'function') {
+      enableGyro();
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function flipCard() {
+      isFlipped = !isFlipped;
+      baseRotateY = isFlipped ? 180 : 0;
+      targetRotateY = baseRotateY;
+      targetRotateX = 0;
+    }
+
+    function animate() {
+      const activeTargetX = isDragging ? targetRotateX : targetRotateX + gyroX;
+      const activeTargetY = isDragging ? targetRotateY : targetRotateY + gyroY;
+      const ease = prefersReducedMotion ? 0.45 : 0.14;
+
+      currentRotateX += (activeTargetX - currentRotateX) * ease;
+      currentRotateY += (activeTargetY - currentRotateY) * ease;
+
+      card.style.transform = `rotateX(${currentRotateX.toFixed(2)}deg) rotateY(${currentRotateY.toFixed(2)}deg)`;
+
+      const shadowShiftX = Math.sin((currentRotateY * Math.PI) / 180) * -18;
+      cardShadow.style.transform = `translateX(${shadowShiftX.toFixed(1)}px)`;
+
+      const glareX = 50 + (currentRotateY % 360) * 0.8;
+      const glareY = 35 - currentRotateX * 1.2;
+      card.style.setProperty('--glare-x', `${glareX}%`);
+      card.style.setProperty('--glare-y', `${glareY}%`);
+
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    card.addEventListener('pointerdown', (e) => {
+      enableGyro();
+      if (e.target.closest('[data-interactive]')) return;
+
+      isDragging = true;
+      hasMoved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      card.setPointerCapture(e.pointerId);
+    });
+
+    card.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+
+      const deltaX = e.clientX - startX;
+      const deltaY = e.clientY - startY;
+
+      if (Math.hypot(deltaX, deltaY) > 12) {
+        hasMoved = true;
+      }
+
+      targetRotateY = baseRotateY + deltaX * 2.2;
+      targetRotateX = Math.max(-28, Math.min(28, -deltaY * 0.35));
+    });
+
+    function endInteraction(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      if (card.hasPointerCapture(e.pointerId)) {
+        card.releasePointerCapture(e.pointerId);
+      }
+
+      if (!hasMoved) {
+        flipCard();
+      } else {
+        const normalized = ((targetRotateY % 360) + 360) % 360;
+        isFlipped = normalized > 90 && normalized < 270;
+        const nearestMultiple = Math.round(targetRotateY / 180) * 180;
+        baseRotateY = nearestMultiple;
+        targetRotateY = baseRotateY;
+        targetRotateX = 0;
+      }
+    }
+
+    card.addEventListener('pointerup', endInteraction);
+    card.addEventListener('pointercancel', endInteraction);
+
+    card.addEventListener('keydown', (e) => {
+      if (e.key === ' ' || e.key === 'Enter') {
+        if (e.target.closest('[data-interactive]')) return;
+        e.preventDefault();
+        flipCard();
+      }
+    });
+
+    // Spremi kontakt (.vcf)
+    document.getElementById('saveContactBtn').addEventListener('click', () => {
+      enableGyro();
+      const vcardLines = [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        `N:${CONTACT_DATA.lastName};${CONTACT_DATA.firstName};;;`,
+        `FN:${CONTACT_DATA.firstName} ${CONTACT_DATA.lastName}`,
+        `ORG:${CONTACT_DATA.org}`
+      ];
+      if (CONTACT_DATA.title) vcardLines.push(`TITLE:${CONTACT_DATA.title}`);
+      if (CONTACT_DATA.phone) vcardLines.push(`TEL;TYPE=CELL,VOICE:${CONTACT_DATA.phone}`);
+      if (CONTACT_DATA.email) vcardLines.push(`EMAIL;TYPE=PREF,INTERNET:${CONTACT_DATA.email}`);
+      if (CONTACT_DATA.website) vcardLines.push(`URL:${CONTACT_DATA.website}`);
+      vcardLines.push('END:VCARD');
+
+      const blob = new Blob([vcardLines.join('\r\n')], { type: 'text/vcard;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Nina_Fabijanovic_IlumiStudio.vcf';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Kontakt kartica je preuzeta');
+    });
+
+    // Spremi u bilješke
+    document.getElementById('saveNotesBtn').addEventListener('click', async () => {
+      enableGyro();
+      const noteLines = [
+        `${CONTACT_DATA.firstName} ${CONTACT_DATA.lastName} — ${CONTACT_DATA.org}`
+      ];
+      if (CONTACT_DATA.title) noteLines.push(CONTACT_DATA.title);
+      if (CONTACT_DATA.phoneDisplay) noteLines.push(`Telefon: ${CONTACT_DATA.phoneDisplay}`);
+      if (CONTACT_DATA.email) noteLines.push(`E-pošta: ${CONTACT_DATA.email}`);
+      if (CONTACT_DATA.website) noteLines.push(`Web: ${CONTACT_DATA.website.replace(/^https?:\/\//, '')}`);
+      const noteText = noteLines.join('\n');
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `${CONTACT_DATA.firstName} ${CONTACT_DATA.lastName} — ${CONTACT_DATA.org}`,
+            text: noteText
+          });
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+
+      try {
+        await navigator.clipboard.writeText(noteText);
+        showToast('Podaci kopirani — zalijepite u aplikaciju Bilješke');
+      } catch {
+        showToast('Automatsko kopiranje nije uspjelo');
+      }
+    });
+  </script>
+</body>
+</html>

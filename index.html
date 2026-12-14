@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ilumi Studio</title>
+  <link rel="icon" type="image/png" href="./images/ilumi-mascot.png">
+  <script>
+    (function() {
+      const userLangs = navigator.languages || [navigator.language || navigator.userLanguage || 'en'];
+      const regionalCodes = ['hr', 'sr', 'bs'];
+
+      const isRegional = userLangs.some(lang => {
+        const baseCode = lang.toLowerCase().split('-')[0];
+        return regionalCodes.includes(baseCode);
+      });
+
+      const query = window.location.search;
+      window.location.replace((isRegional ? './hr/' : './eng/') + query);
+    })();
+  </script>
+  <noscript>
+    <meta http-equiv="refresh" content="0;url=./eng/">
+  </noscript>
+</head>
+<body style="background-color: #f9e4e1; margin: 0;"></body>
+</html>
